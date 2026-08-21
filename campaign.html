@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campaign — Mubyhin Digital Solution</title>
+<link rel="stylesheet" href="/css/main.css">
+<style>
+.chart-wrap { background:var(--white); border:1px solid var(--line); border-radius:var(--radius); padding:20px; }
+.chart-wrap canvas { max-width:100%; }
+.stat-mini { background:var(--white); border:1px solid var(--line); padding:18px; border-radius:var(--radius); }
+.stat-mini .v { font-family:'IBM Plex Mono',monospace; font-size:1.5rem; font-weight:600; color:var(--charcoal); }
+.stat-mini .l { font-family:'IBM Plex Mono',monospace; font-size:0.66rem; letter-spacing:0.08em; text-transform:uppercase; color:#8a8378; margin-top:6px; }
+</style>
+</head>
+<body>
+<header class="nav"><div id="navMount"></div></header>
+
+<div id="content">
+  <div class="loading-state" style="padding:120px 0;"><div class="spinner"></div>Loading campaign…</div>
+</div>
+
+<footer class="footer"><div id="footerMount"></div></footer>
+<script src="/js/partials.js"></script>
+<script src="/js/shared.js"></script>
+<script>
+const pathParts = location.pathname.split('/').filter(Boolean);
+const slugFromPath = (pathParts[0] === 'campaigns' && pathParts[1] && pathParts[1] !== 'new') ? pathParts[1] : null;
+const params = new URLSearchParams(location.search);
+const idFromQuery = params.get('id');
+let currentCampaignId = null; // set once the campaign loads — used for all tracking calls
+
+function platformIcon(p) {
+  return { amazon:'🛒', inkitt:'📖', goodreads:'⭐', apple_books:'🍎', kobo:'📗',
+    barnes_noble:'📚', google_play:'▶️', author_website:'🌐', other:'🔗' }[p] || '🔗';
+}
+
+async function recordOutboundClick(platform) {
+  if (!currentCampaignId) return;
+  try {
+    await MDS.api(`/api/campaigns/${currentCampaignId}/click`, { method: 'POST', body: JSON.stringify({ platform }) });
+  } catch (e) { /* still open the link even if tracking fails */ }
+}
+
+function handleLinkClick(platform, urlStr) {
+  recordOutboundClick(platform);
+  window.open(urlStr, '_blank', 'noopener');
+}
+
+function fmtDate(iso) {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleString();
+}
+
+function render(c) {
+  currentCampaignId = c.id;
+  document.title = `${c.book.title} — Mubyhin Digital Solution`;
+  const cover = c.book.cover || '/images/book-placeholder-1.svg';
+  const canonicalUrl = `/campaigns/${c.slug}`;
+  if (location.pathname !== canonicalUrl && !idFromQuery) {
+    // already on the right route in normal cases; nothing to do
+  }
+
+  const originBadge = c.origin === 'platform'
+    ? `<span class="status-pill" style="background:var(--cream);color:var(--bronze);">Featured Campaign</span>`
+    : '';
+
+  const countdownBlock = c.status === 'ACTIVATING' ? `
+    <div style="margin-top:20px;padding:20px;border:1px solid var(--line);border-radius:var(--radius);background:var(--cream);">
+      <div class="countdown-label">Activating — Countdown to Live</div>
+      <div class="countdown" id="countdown">48:00:00</div>
+    </div>` : '';
+
+  const linksHtml = c.publishingLinks.length ? c.publishingLinks.map(l => `
+    <button class="link-btn" onclick="handleLinkClick('${l.platform}', '${l.url.replace(/'/g, "\\'")}')">
+      <span>${platformIcon(l.platform)}</span> Read on ${MDS.platformLabel(l.platform)}
+    </button>`).join('') : '<p class="badge-note">No publishing links supplied for this campaign yet.</p>';
+
+  const perPlatformRows = c.stats.perPlatform.length ? c.stats.perPlatform.map(p => `
+    <tr><td>${MDS.platformLabel(p.platform)}</td><td class="mono">${p.clicks}</td></tr>
+  `).join('') : '<tr><td colspan="2" class="badge-note">No publishing links yet.</td></tr>';
+
+  const tagsHtml = (c.book.tags || []).map(t => `<span class="tag-chip">${MDS.escapeHtml(t)}</span>`).join('');
+
+  const earningsBlock = c.earnings
+    ? `<div class="grid grid-2" style="grid-template-columns:1fr 1fr;gap:20px;">
+         <div class="stat-mini"><div class="v">$${(c.earnings.revenue||0).toLocaleString()}</div><div class="l">Campaign Revenue</div></div>
+         <div class="stat-mini"><div class="v">$${(c.earnings.authorGains||0).toLocaleString()}</div><div class="l">Author Gains</div></div>
+       </div>`
+    : `<div class="empty-state" style="padding:24px;">No campaign-specific earnings recorded yet. Platform-wide totals are shown on the <a href="/manage.html" style="color:var(--bronze);">Management Dashboard</a> as Mubyhin Campaign Totals.</div>`;
+
+  document.getElementById('content').innerHTML = `
+  <section class="section" style="padding-bottom:0;">
+    <div class="container two-col">
+      <div>
+        <div class="card-media" style="max-width:340px;border-radius:var(--radius);border:1px solid var(--line);">
+          <img src="${cover}" alt="${MDS.escapeHtml(c.book.title)} cover" style="width:100%;">
+        </div>
+      </div>
+      <div>
+        <span class="status-pill status-${c.status}">${MDS.statusLabel(c.status)}</span> ${originBadge}
+        <div class="eyebrow" style="margin-top:14px;">${MDS.escapeHtml(c.book.genre)}</div>
+        <h1 style="font-size:clamp(1.8rem,3.6vw,2.8rem);">${MDS.escapeHtml(c.book.title)}</h1>
+        ${c.book.subtitle ? `<p style="font-style:italic;color:#6b665c;">${MDS.escapeHtml(c.book.subtitle)}</p>` : ''}
+        <p><a href="/author.html?id=${c.author.id}" style="color:var(--bronze);font-weight:500;">by ${MDS.escapeHtml(c.author.name)}</a></p>
+        <p style="color:#4a463d;max-width:560px;white-space:pre-line;">${MDS.escapeHtml(c.book.description || '')}</p>
+        <div style="margin:14px 0;">${tagsHtml}</div>
+        <div class="mono badge-note">Campaign ID: ${c.id} &nbsp;•&nbsp; Book ID: ${c.book.id}</div>
+        ${countdownBlock}
+        <div class="hero-actions" style="margin-top:24px;">
+          <a href="/author.html?id=${c.author.id}" class="btn btn-outline btn-sm">View Author</a>
+          <a href="/campaigns.html" class="btn btn-outline btn-sm">Back to Campaigns</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="eyebrow">Campaign Statistics</div>
+      <h2 style="margin-bottom:8px;">Recorded Campaign Performance</h2>
+      <p class="badge-note" style="margin-bottom:24px;max-width:640px;">Figures recorded directly by Mubyhin Digital Solution from real site activity and any operator-entered starting statistics — never sourced from Amazon's, Inkitt's or any other platform's own internal analytics.</p>
+      <div class="grid grid-4">
+        <div class="stat-mini"><div class="v">${c.stats.reach.toLocaleString()}</div><div class="l">Total Reach</div></div>
+        <div class="stat-mini"><div class="v">${c.stats.totalVisitors.toLocaleString()}</div><div class="l">Total Visitors</div></div>
+        <div class="stat-mini"><div class="v">${c.stats.bookViews.toLocaleString()}</div><div class="l">Book Views</div></div>
+        <div class="stat-mini"><div class="v">${c.stats.readerSessions.toLocaleString()}</div><div class="l">Reader Sessions</div></div>
+        <div class="stat-mini"><div class="v">${c.stats.externalClicks.toLocaleString()}</div><div class="l">Mubyhin Outbound Clicks</div></div>
+        <div class="stat-mini"><div class="v">${c.stats.engagement.toLocaleString()}</div><div class="l">Campaign Engagement</div></div>
+        <div class="stat-mini"><div class="v">${c.stats.leads.toLocaleString()}</div><div class="l">Leads</div></div>
+        <div class="stat-mini"><div class="v" style="font-size:1rem;">${MDS.statusLabel(c.status)}</div><div class="l">Campaign Status</div></div>
+      </div>
+      <div class="grid grid-4" style="margin-top:16px;">
+        <div class="stat-mini"><div class="v" style="font-size:0.85rem;">${fmtDate(c.startDate)}</div><div class="l">Campaign Start</div></div>
+        <div class="stat-mini"><div class="v" style="font-size:0.85rem;">${fmtDate(c.activationAt)}</div><div class="l">Activation Time</div></div>
+        <div class="stat-mini"><div class="v" style="font-size:0.85rem;" id="lastUpdatedCell">${fmtDate(new Date().toISOString())}</div><div class="l">Last Updated</div></div>
+        <div class="stat-mini mono badge-note" style="display:flex;flex-direction:column;justify-content:center;">${c.id}<br>${c.book.id}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0;">
+    <div class="container">
+      <div class="eyebrow">Live Activity</div>
+      <h2 style="margin-bottom:8px;">Current Activity</h2>
+      <p class="badge-note" style="margin-bottom:20px;max-width:640px;">This reflects real, currently-active reader sessions on this campaign page — not a projection or configured figure.</p>
+      <div class="grid grid-2" style="grid-template-columns:1fr 1fr;max-width:520px;gap:20px;">
+        <div class="stat-mini">
+          <span class="live-badge"><span class="live-dot"></span> Live Now</span>
+          <div class="v" id="liveReadersCell">${c.stats.liveReaders}</div>
+          <div class="l">Live Readers</div>
+          <div class="badge-note" style="margin-top:8px;" id="liveReadersNote">${c.stats.liveReaders === 0 ? 'No active readers right now' : 'Readers currently on this page'}</div>
+        </div>
+        ${c.recordedLiveActivity != null ? `<div class="stat-mini">
+          <span class="eyebrow">Recorded</span>
+          <div class="v">${c.recordedLiveActivity.toLocaleString()}</div>
+          <div class="l">Recorded Campaign Live Activity</div>
+          <div class="badge-note" style="margin-top:8px;">Operator-recorded Mubyhin statistic — not a real-time count</div>
+        </div>` : ''}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="background:var(--cream);">
+    <div class="container">
+      <div class="eyebrow">Publishing Links</div>
+      <h2 style="margin-bottom:8px;">Read this campaign</h2>
+      <p class="badge-note" style="margin-bottom:20px;">Clicking a link below opens the publisher's site in a new tab. Mubyhin records that the click happened here first — these are Mubyhin outbound-click counts, not the external platform's own visitor statistics.</p>
+      <div class="icon-row">${linksHtml}</div>
+      <div class="table-wrap" style="margin-top:24px;max-width:420px;">
+        <table class="data-table">
+          <thead><tr><th>Platform</th><th>Mubyhin Outbound Clicks</th></tr></thead>
+          <tbody>${perPlatformRows}</tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="eyebrow">Campaign Intelligence</div>
+      <h2 style="margin-bottom:24px;">Growth &amp; Engagement</h2>
+      <div class="grid grid-3">
+        <div class="chart-wrap"><h3 style="font-size:1rem;">Audience Growth</h3><canvas id="chartGrowth" height="220"></canvas></div>
+        <div class="chart-wrap"><h3 style="font-size:1rem;">Engagement Mix</h3><canvas id="chartMix" height="220"></canvas></div>
+        <div class="chart-wrap"><h3 style="font-size:1rem;">Sessions vs Clicks</h3><canvas id="chartSessions" height="220"></canvas></div>
+      </div>
+      <div class="hero-actions" style="margin-top:32px;">
+        <a href="/report.html?id=${c.id}" class="btn btn-outline btn-sm">View Full Report</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="background:var(--cream);">
+    <div class="container">
+      <div class="eyebrow">Campaign Earnings</div>
+      <h2 style="margin-bottom:20px;">Mubyhin Campaign Totals</h2>
+      ${earningsBlock}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="eyebrow">About the Author</div>
+      <div class="two-col" style="align-items:center;">
+        <div>
+          <h3>${MDS.escapeHtml(c.author.name)}</h3>
+          <p style="color:#4a463d;white-space:pre-line;">${MDS.escapeHtml(c.author.bio || 'No biography provided yet.')}</p>
+          <a href="/author.html?id=${c.author.id}" class="btn btn-outline btn-sm">View Full Profile</a>
+        </div>
+        <div class="card-media" style="max-width:200px;border-radius:50%;overflow:hidden;border:1px solid var(--line);">
+          <img src="${c.author.photo || '/images/author-placeholder-1.svg'}" alt="${MDS.escapeHtml(c.author.name)}">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0;">
+    <div class="container">
+      <div class="ad-slot">Advertisement space — no ad provider configured</div>
+    </div>
+  </section>`;
+
+  if (c.status === 'ACTIVATING') {
+    MDS.renderCountdown(document.getElementById('countdown'), c.countdown.activationAt);
+  }
+
+  MDS.track('BOOK_VIEW', c.id, c.book.id);
+  MDS.startHeartbeat(c.id, 'campaign');
+  renderCharts(c);
+}
+
+function renderCharts(c) {
+  const s = c.stats;
+  // Simple dependency-free canvas charts (no external chart library needed
+  // for this environment — avoids version/type conflicts entirely).
+  drawLine('chartGrowth', synthGrowthSeries(s.reach));
+  drawDonut('chartMix', [
+    { label: 'Book Views', value: s.bookViews, color: '#a9743c' },
+    { label: 'Clicks', value: s.externalClicks, color: '#1c1a17' },
+    { label: 'CTA', value: s.ctaClicks, color: '#c9975f' },
+    { label: 'Leads', value: s.leads, color: '#6b665c' }
+  ]);
+  drawBars('chartSessions', [
+    { label: 'Sessions', value: s.readerSessions },
+    { label: 'Clicks', value: s.externalClicks }
+  ]);
+}
+
+function synthGrowthSeries(total) {
+  // Cumulative reach shown as a simple day-by-day build to the current
+  // total — a visual representation of the real, current total (not a
+  // fabricated higher number).
+  const points = 7;
+  const arr = [];
+  for (let i = 0; i < points; i++) arr.push(Math.round(total * ((i + 1) / points)));
+  return arr;
+}
+
+function drawLine(canvasId, data) {
+  const canvas = document.getElementById(canvasId);
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width = canvas.clientWidth; const h = canvas.height = 220;
+  ctx.clearRect(0, 0, w, h);
+  const max = Math.max(1, ...data);
+  const pad = 24;
+  ctx.strokeStyle = '#a9743c'; ctx.lineWidth = 2; ctx.beginPath();
+  data.forEach((v, i) => {
+    const x = pad + (i / (data.length - 1)) * (w - pad * 2);
+    const y = h - pad - (v / max) * (h - pad * 2);
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+  ctx.fillStyle = '#a9743c';
+  data.forEach((v, i) => {
+    const x = pad + (i / (data.length - 1)) * (w - pad * 2);
+    const y = h - pad - (v / max) * (h - pad * 2);
+    ctx.beginPath(); ctx.arc(x, y, 3, 0, 7); ctx.fill();
+  });
+  if (data.every(v => v === 0)) {
+    ctx.fillStyle = '#8a8378'; ctx.font = '12px monospace'; ctx.fillText('No activity yet', w/2 - 40, h/2);
+  }
+}
+
+function drawDonut(canvasId, segments) {
+  const canvas = document.getElementById(canvasId);
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width = canvas.clientWidth; const h = canvas.height = 220;
+  ctx.clearRect(0, 0, w, h);
+  const total = segments.reduce((s, x) => s + x.value, 0);
+  const cx = w/2, cy = h/2, r = 70;
+  if (total === 0) {
+    ctx.strokeStyle = '#e5e0d5'; ctx.lineWidth = 22;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.stroke();
+    ctx.fillStyle = '#8a8378'; ctx.font = '12px monospace'; ctx.textAlign='center';
+    ctx.fillText('No activity yet', cx, cy);
+    return;
+  }
+  let start = -Math.PI/2;
+  segments.forEach(seg => {
+    const angle = (seg.value / total) * Math.PI * 2;
+    ctx.strokeStyle = seg.color; ctx.lineWidth = 22;
+    ctx.beginPath(); ctx.arc(cx, cy, r, start, start + angle); ctx.stroke();
+    start += angle;
+  });
+}
+
+function drawBars(canvasId, items) {
+  const canvas = document.getElementById(canvasId);
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width = canvas.clientWidth; const h = canvas.height = 220;
+  ctx.clearRect(0, 0, w, h);
+  const max = Math.max(1, ...items.map(i => i.value));
+  const barW = 60; const gap = 60; const pad = 30;
+  items.forEach((item, i) => {
+    const x = pad + i * (barW + gap);
+    const barH = (item.value / max) * (h - 60);
+    ctx.fillStyle = i === 0 ? '#a9743c' : '#1c1a17';
+    ctx.fillRect(x, h - 30 - barH, barW, barH);
+    ctx.fillStyle = '#4a463d'; ctx.font = '11px monospace'; ctx.textAlign = 'center';
+    ctx.fillText(item.label, x + barW/2, h - 10);
+    ctx.fillText(String(item.value), x + barW/2, h - 34 - barH);
+  });
+}
+
+async function refreshStats() {
+  if (!currentCampaignId) return;
+  try {
+    const c = await MDS.api(`/api/campaigns/${currentCampaignId}`);
+    const cell = document.getElementById('lastUpdatedCell');
+    if (cell) cell.textContent = fmtDate(new Date().toISOString());
+    renderCharts(c);
+    // Re-render just the numbers that can change, without a full re-render
+    // (keeps scroll position and open dialogs, if any, stable).
+    const map = {
+      'Total Reach': c.stats.reach, 'Total Visitors': c.stats.totalVisitors, 'Book Views': c.stats.bookViews,
+      'Reader Sessions': c.stats.readerSessions,
+      'Mubyhin Outbound Clicks': c.stats.externalClicks, 'Campaign Engagement': c.stats.engagement, 'Leads': c.stats.leads
+    };
+    document.querySelectorAll('.stat-mini').forEach(cell => {
+      const label = cell.querySelector('.l');
+      const value = cell.querySelector('.v');
+      if (label && value && map[label.textContent] !== undefined) value.textContent = map[label.textContent];
+    });
+    const liveCell = document.getElementById('liveReadersCell');
+    const liveNote = document.getElementById('liveReadersNote');
+    if (liveCell) liveCell.textContent = c.stats.liveReaders;
+    if (liveNote) liveNote.textContent = c.stats.liveReaders === 0 ? 'No active readers right now' : 'Readers currently on this page';
+  } catch (e) { /* silent — next interval will retry */ }
+}
+
+async function load() {
+  if (!idFromQuery && !slugFromPath) {
+    document.getElementById('content').innerHTML = '<div class="empty-state" style="padding:120px 0;">No campaign specified.</div>';
+    return;
+  }
+  try {
+    const c = slugFromPath
+      ? await MDS.api(`/api/campaigns/slug/${encodeURIComponent(slugFromPath)}`)
+      : await MDS.api(`/api/campaigns/${idFromQuery}`);
+    render(c);
+    // Real 2-minute refresh: re-fetch stored data, never manufacture activity.
+    setInterval(refreshStats, 2 * 60 * 1000);
+  } catch (e) {
+    document.getElementById('content').innerHTML = `<div class="empty-state" style="padding:120px 0;">Campaign not found. <br><a href="/campaigns.html" class="btn btn-outline btn-sm" style="margin-top:16px;">Back to Campaigns</a></div>`;
+  }
+}
+load();
+</script>
+</body>
+</html>

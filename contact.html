@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact — Mubyhin Digital Solution</title>
+<link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<header class="nav"><div id="navMount"></div></header>
+
+<section class="section">
+  <div class="container two-col">
+    <div>
+      <div class="eyebrow">Contact</div>
+      <h1>Get in touch</h1>
+      <p style="color:#4a463d;max-width:480px;">Questions about a campaign, a partnership, or the platform itself — reach out and our team will follow up.</p>
+      <div class="form-section" style="margin-top:32px;">
+        <h3 style="font-size:1rem;">Support Email</h3>
+        <a href="mailto:support.mubyhindigitalsolution@proton.me" class="btn btn-outline btn-sm">support.mubyhindigitalsolution@proton.me</a>
+      </div>
+    </div>
+    <div class="form-section">
+      <h3>Send a Message</h3>
+      <form id="contactForm" novalidate>
+        <div class="field" id="f-name"><label>Name *</label><input type="text" name="name" required><div class="field-error"></div></div>
+        <div class="field"><label>Phone</label><input type="tel" name="phone"></div>
+        <div class="field" id="f-email"><label>Email *</label><input type="email" name="email" required><div class="field-error"></div></div>
+        <div class="field" id="f-subject"><label>Subject *</label><input type="text" name="subject" required><div class="field-error"></div></div>
+        <div class="field" id="f-message"><label>Message *</label><textarea name="message" rows="4" required></textarea><div class="field-error"></div></div>
+        <div id="formError" class="field-error" style="display:none;margin-bottom:14px;"></div>
+        <button type="submit" class="btn btn-bronze btn-block" id="submitBtn">Submit</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer class="footer"><div id="footerMount"></div></footer>
+<script src="/js/partials.js"></script>
+<script src="/js/shared.js"></script>
+<script>
+const form = document.getElementById('contactForm');
+const btn = document.getElementById('submitBtn');
+let submitting = false;
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (submitting) return;
+  form.querySelectorAll('.field').forEach(f => f.classList.remove('has-error'));
+  document.getElementById('formError').style.display = 'none';
+
+  const fd = new FormData(form);
+  const name = fd.get('name').trim();
+  const email = fd.get('email').trim();
+  const subject = fd.get('subject').trim();
+  const message = fd.get('message').trim();
+
+  let hasError = false;
+  if (!name) { document.getElementById('f-name').classList.add('has-error'); document.querySelector('#f-name .field-error').textContent = 'Name is required.'; hasError = true; }
+  if (!email || !email.includes('@')) { document.getElementById('f-email').classList.add('has-error'); document.querySelector('#f-email .field-error').textContent = 'A valid email is required.'; hasError = true; }
+  if (!subject) { document.getElementById('f-subject').classList.add('has-error'); document.querySelector('#f-subject .field-error').textContent = 'Subject is required.'; hasError = true; }
+  if (!message) { document.getElementById('f-message').classList.add('has-error'); document.querySelector('#f-message .field-error').textContent = 'Message is required.'; hasError = true; }
+  if (hasError) return;
+
+  submitting = true; btn.disabled = true; btn.textContent = 'Sending…';
+  try {
+    await MDS.api('/api/leads', { method: 'POST', body: JSON.stringify({ name, email, message: `[${subject}] ${message}`, campaignId: null }) });
+    MDS.toast('Message sent — we\'ll be in touch soon.', 'success');
+    form.reset();
+  } catch (err) {
+    document.getElementById('formError').style.display = 'block';
+    document.getElementById('formError').textContent = err.message || 'Something went wrong. Please try again.';
+  } finally {
+    submitting = false; btn.disabled = false; btn.textContent = 'Submit';
+  }
+});
+</script>
+</body>
+</html>

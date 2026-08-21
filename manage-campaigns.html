@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manage Campaigns — Mubyhin Digital Solution</title>
+<link rel="stylesheet" href="/css/main.css">
+<style>
+.mgmt-tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:36px; }
+.mgmt-tabs a { padding:10px 16px; border:1px solid var(--line); border-radius:20px; font-size:0.82rem; font-family:'IBM Plex Mono',monospace; }
+.mgmt-tabs a.active { background:var(--charcoal); color:var(--paper); border-color:var(--charcoal); }
+.action-btns { display:flex; gap:8px; flex-wrap:wrap; }
+.action-btns button { padding:6px 12px; font-size:0.7rem; border:1px solid var(--line); background:var(--white); border-radius:2px; cursor:pointer; font-family:'IBM Plex Mono',monospace; }
+.action-btns button:hover { border-color:var(--bronze); color:var(--bronze); }
+</style>
+</head>
+<body>
+<header class="nav"><div id="navMount"></div></header>
+
+<section class="section" style="padding-bottom:0;">
+  <div class="container">
+    <div class="eyebrow">Campaign Management</div>
+    <h1 style="font-size:clamp(2rem,4vw,2.8rem);">Campaigns</h1>
+    <div class="mgmt-tabs">
+      <a href="/manage.html">Dashboard</a>
+      <a href="/campaigns/new">+ New Campaign</a>
+      <a href="/manage-authors.html">Authors</a>
+      <a href="/manage-books.html">Books</a>
+      <a href="/manage-campaigns.html" class="active">Campaigns</a>
+      <a href="/manage-analytics.html">Analytics</a>
+      <a href="/manage-reports.html">Reports</a>
+      <a href="/manage-settings.html">Settings</a>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0;">
+  <div class="container">
+    <div class="filters-bar">
+      <input type="text" id="searchInput" placeholder="Search campaigns…">
+      <select id="statusFilter">
+        <option value="">All Statuses</option>
+        <option value="ACTIVATING">Activating</option>
+        <option value="ACTIVE">Active</option>
+        <option value="PAUSED">Paused</option>
+        <option value="COMPLETED">Completed</option>
+        <option value="ARCHIVED">Archived</option>
+      </select>
+      <a href="/campaigns/new" class="btn btn-bronze btn-sm">+ New Campaign</a>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table" id="table">
+        <thead><tr><th>Campaign</th><th>Author</th><th>Status</th><th>Reach</th><th>Clicks</th><th>Actions</th></tr></thead>
+        <tbody id="tbody"><tr><td colspan="6" class="empty-state">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<footer class="footer"><div id="footerMount"></div></footer>
+<script src="/js/partials.js"></script>
+<script src="/js/shared.js"></script>
+<script>
+async function load() {
+  const search = document.getElementById('searchInput').value.trim();
+  const status = document.getElementById('statusFilter').value;
+  const params = new URLSearchParams();
+  if (search) params.set('search', search);
+  if (status) params.set('status', status);
+
+  const tbody = document.getElementById('tbody');
+  try {
+    const list = await MDS.api('/api/campaigns?' + params.toString());
+    if (list.length === 0) { tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No campaigns found.</td></tr>'; return; }
+    tbody.innerHTML = list.map(c => `
+      <tr>
+        <td><a href="/campaigns/${c.slug}" style="color:var(--charcoal);font-weight:500;">${MDS.escapeHtml(c.book.title)}</a><br><span class="badge-note">${c.id}</span></td>
+        <td>${MDS.escapeHtml(c.author.name)}</td>
+        <td><span class="status-pill status-${c.status}">${MDS.statusLabel(c.status)}</span></td>
+        <td class="mono">${c.stats.reach}</td>
+        <td class="mono">${c.stats.externalClicks}</td>
+        <td>
+          <div class="action-btns">
+            <button onclick="location.href='/campaigns/${c.slug}'">View</button>
+            <button onclick="location.href='/report.html?id=${c.id}'">Report</button>
+            ${c.status === 'ACTIVE' ? `<button onclick="setStatus('${c.id}','PAUSED')">Pause</button>` : ''}
+            ${c.status === 'PAUSED' ? `<button onclick="setStatus('${c.id}','ACTIVE')">Resume</button>` : ''}
+            ${['ACTIVE','PAUSED'].includes(c.status) ? `<button onclick="setStatus('${c.id}','COMPLETED')">Complete</button>` : ''}
+            ${c.status !== 'ARCHIVED' ? `<button onclick="setStatus('${c.id}','ARCHIVED')">Archive</button>` : ''}
+            <button onclick="deleteCampaign('${c.id}', '${MDS.escapeHtml(c.book.title).replace(/'/g, "\\'")}')" style="color:#b3402a;border-color:#e5c5bb;">Delete</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  } catch (e) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Unable to load campaigns.</td></tr>';
+  }
+}
+
+async function setStatus(id, status) {
+  try {
+    await MDS.api(`/api/campaigns/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) });
+    MDS.toast(`Campaign updated to ${MDS.statusLabel(status)}`, 'success');
+    load();
+  } catch (e) {
+    MDS.toast(e.message || 'Update failed', 'error');
+  }
+}
+
+async function deleteCampaign(id, title) {
+  if (!confirm(`Delete "${title}"? This permanently removes the campaign, its publishing links and its recorded events.`)) return;
+  try {
+    await MDS.api(`/api/campaigns/${id}`, { method: 'DELETE' });
+    MDS.toast('Campaign deleted', 'success');
+    load();
+  } catch (e) {
+    MDS.toast(e.message || 'Delete failed', 'error');
+  }
+}
+
+let debounceTimer;
+document.getElementById('searchInput').addEventListener('input', () => { clearTimeout(debounceTimer); debounceTimer = setTimeout(load, 300); });
+document.getElementById('statusFilter').addEventListener('change', load);
+load();
+</script>
+</body>
+</html>

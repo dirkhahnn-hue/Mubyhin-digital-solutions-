@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="960" viewBox="0 0 640 960">
+<rect width="640" height="960" fill="#3a352c"/>
+<rect x="0" y="0" width="640" height="960" fill="none" stroke="#f2ecdf" stroke-width="10" opacity="0.5"/>
+<line x1="60" y1="268.8" x2="580" y2="268.8" stroke="#f2ecdf" stroke-width="2" opacity="0.7"/>
+<text x="60" y="403.2" font-family="Georgia, serif" font-size="54" fill="#f2ecdf" font-weight="600">Untitled</text><text x="60" y="465.2" font-family="Georgia, serif" font-size="54" fill="#f2ecdf" font-weight="600">Vol. 3</text>
+<text x="60" y="547.2" font-family="Georgia, serif" font-size="26" fill="#f2ecdf" font-style="italic">A Mubyhin Campaign</text>
+<circle cx="550" cy="90" r="26" fill="none" stroke="#f2ecdf" stroke-width="2" opacity="0.6"/>
+</svg>

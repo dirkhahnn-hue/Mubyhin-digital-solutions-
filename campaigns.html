@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campaign Library — Mubyhin Digital Solution</title>
+<link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<header class="nav"><div id="navMount"></div></header>
+
+<section class="section" style="padding-bottom:0;">
+  <div class="container">
+    <div class="eyebrow">Campaign Library</div>
+    <h1 style="font-size:clamp(2rem,4vw,3rem);">Campaigns on the platform</h1>
+    <p style="max-width:600px;color:#6b665c;">Browse live and activating campaigns from authors across the Mubyhin network.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="filters-bar">
+      <input type="text" id="searchInput" placeholder="Search by title, author or campaign name…">
+      <select id="genreFilter"><option value="">All Genres</option></select>
+      <select id="statusFilter">
+        <option value="">All Statuses</option>
+        <option value="ACTIVATING">Activating</option>
+        <option value="ACTIVE">Active</option>
+        <option value="PAUSED">Paused</option>
+        <option value="COMPLETED">Completed</option>
+      </select>
+      <select id="sortSelect">
+        <option value="newest">Newest</option>
+        <option value="oldest">Oldest</option>
+        <option value="reach_desc">Highest Reach</option>
+        <option value="activity_desc">Highest Activity</option>
+      </select>
+    </div>
+    <div class="grid grid-3" id="results">
+      <div class="loading-state"><div class="spinner"></div>Loading campaigns…</div>
+    </div>
+    <div class="pagination" id="pagination"></div>
+    <div class="ad-slot" style="margin-top:48px;">Advertisement space — no ad provider configured</div>
+  </div>
+</section>
+
+<footer class="footer"><div id="footerMount"></div></footer>
+<script src="/js/partials.js"></script>
+<script src="/js/shared.js"></script>
+<script>
+const PAGE_SIZE = 9;
+let currentPage = 1;
+let allResults = [];
+
+function campaignCard(c) {
+  const cover = c.book.cover || '/images/book-placeholder-1.svg';
+  const featuredBadge = c.origin === 'platform' ? '<span class="badge-note" style="color:var(--bronze);">Featured</span>' : '';
+  return `<a href="/campaigns/${c.slug}" class="card">
+    <div class="card-media"><img src="${cover}" alt="${MDS.escapeHtml(c.book.title)} cover" loading="lazy"></div>
+    <div class="card-body">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="status-pill status-${c.status}">${MDS.statusLabel(c.status)}</span>
+        ${featuredBadge}
+      </div>
+      <div class="card-genre">${MDS.escapeHtml(c.book.genre)}</div>
+      <div class="card-title">${MDS.escapeHtml(c.book.title)}</div>
+      <div class="card-author">by ${MDS.escapeHtml(c.author.name)}</div>
+      <div class="card-metrics">
+        <span>Reach ${c.stats.reach.toLocaleString()}</span>
+        <span>Views ${c.stats.bookViews.toLocaleString()}</span>
+        <span>Clicks ${c.stats.externalClicks.toLocaleString()}</span>
+      </div>
+    </div>
+  </a>`;
+}
+
+function renderPage() {
+  const el = document.getElementById('results');
+  const pag = document.getElementById('pagination');
+  if (allResults.length === 0) {
+    el.innerHTML = '<div class="empty-state">No campaigns match your filters.</div>';
+    pag.innerHTML = '';
+    return;
+  }
+  const totalPages = Math.ceil(allResults.length / PAGE_SIZE);
+  currentPage = Math.min(currentPage, totalPages);
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const pageItems = allResults.slice(start, start + PAGE_SIZE);
+  el.innerHTML = pageItems.map(campaignCard).join('');
+
+  let pagHtml = '';
+  for (let i = 1; i <= totalPages; i++) {
+    pagHtml += `<button class="${i === currentPage ? 'active' : ''}" data-page="${i}">${i}</button>`;
+  }
+  pag.innerHTML = pagHtml;
+  pag.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    currentPage = Number(b.getAttribute('data-page'));
+    renderPage();
+    window.scrollTo({ top: document.getElementById('results').offsetTop - 100, behavior: 'smooth' });
+  }));
+}
+
+async function load() {
+  const search = document.getElementById('searchInput').value.trim();
+  const genre = document.getElementById('genreFilter').value;
+  const status = document.getElementById('statusFilter').value;
+  const sort = document.getElementById('sortSelect').value;
+  const params = new URLSearchParams();
+  if (search) params.set('search', search);
+  if (genre) params.set('genre', genre);
+  if (status) params.set('status', status);
+  if (sort) params.set('sort', sort);
+
+  try {
+    allResults = await MDS.api('/api/campaigns?' + params.toString());
+    currentPage = 1;
+    renderPage();
+
+    // populate genre filter once
+    const genreSelect = document.getElementById('genreFilter');
+    if (genreSelect.options.length <= 1) {
+      const all = await MDS.api('/api/campaigns');
+      const genres = [...new Set(all.map(c => c.book.genre))].sort();
+      genres.forEach(g => {
+        const opt = document.createElement('option');
+        opt.value = g; opt.textContent = g;
+        genreSelect.appendChild(opt);
+      });
+    }
+  } catch (e) {
+    document.getElementById('results').innerHTML = '<div class="empty-state">Unable to load campaigns right now.</div>';
+  }
+}
+
+let debounceTimer;
+document.getElementById('searchInput').addEventListener('input', () => {
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(load, 300);
+});
+['genreFilter', 'statusFilter', 'sortSelect'].forEach(id =>
+  document.getElementById(id).addEventListener('change', load)
+);
+
+// deep-link focus on search when arriving from homepage's "track by author" button
+if (new URLSearchParams(location.search).get('focus') === 'search') {
+  window.addEventListener('DOMContentLoaded', () => document.getElementById('searchInput').focus());
+}
+
+load();
+</script>
+</body>
+</html>

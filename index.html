@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mubyhin Digital Solution — Book Campaign Intelligence</title>
+<meta name="description" content="Mubyhin Digital Solution connects book campaigns, reader engagement and campaign intelligence in one professional platform.">
+<link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<header class="nav"><div id="navMount"></div></header>
+
+<section class="hero" style="background-image:url('/images/hero-books.svg');">
+  <div class="container hero-content">
+    <div class="eyebrow" style="color:var(--bronze-light)">Mubyhin Digital Solution</div>
+    <h1>Turn every book campaign into measurable growth.</h1>
+    <p class="hero-sub">Mubyhin Digital Solution connects book campaigns, reader engagement and campaign intelligence in one professional platform.</p>
+    <div class="hero-actions">
+      <a href="/campaigns/new" class="btn btn-bronze">Start a Campaign</a>
+      <a href="/campaigns.html" class="btn btn-outline-light">Explore Campaigns</a>
+      <a href="/campaigns.html?focus=search" class="btn btn-outline-light">Track Campaign Growth by Author</a>
+    </div>
+  </div>
+</section>
+
+<section class="section-dark">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;margin-bottom:36px;">
+      <div>
+        <div class="eyebrow">Platform Overview</div>
+        <h2>Global Campaign Intelligence</h2>
+      </div>
+      <div>
+        <span class="live-badge"><span class="live-dot"></span> Platform Data</span>
+        <div class="badge-note" id="overviewUpdated">Updated moments ago</div>
+      </div>
+    </div>
+  </div>
+  <div class="stats-grid" id="statsGrid">
+    <div class="stat-cell">
+      <div class="stat-value" data-count="0" id="statTotalCampaigns">0</div>
+      <div class="stat-label">Total Campaigns</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-value" data-count="0" id="statReach">0</div>
+      <div class="stat-label">Global Reach</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-value" data-count="0" id="statAuthors">0</div>
+      <div class="stat-label">Authors Campaigned</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-value" data-count="0" data-prefix="$" id="statRevenue">$0</div>
+      <div class="stat-label">Campaign Revenue</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-value" data-count="0" data-prefix="$" id="statGains">$0</div>
+      <div class="stat-label">Author Gains</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="background:var(--cream);">
+  <div class="container">
+    <div class="eyebrow">Platform Activity</div>
+    <h2>Readers discovering campaigns, in real time</h2>
+    <p style="max-width:620px;color:#6b665c;">This panel reflects genuine activity recorded on Mubyhin Digital Solution — page views, book views and outbound engagement — not simulated numbers. As campaigns launch and readers arrive, these figures update from real events.</p>
+    <div class="grid grid-4" style="margin-top:36px;">
+      <div class="card"><div class="card-body">
+        <span class="live-badge"><span class="live-dot"></span> Live Readers</span>
+        <div class="stat-value" style="color:var(--charcoal);" id="liveReaders">—</div>
+      </div></div>
+      <div class="card"><div class="card-body">
+        <span class="eyebrow">Active Campaigns</span>
+        <div class="stat-value" style="color:var(--charcoal);" id="activeCampaigns">—</div>
+      </div></div>
+      <div class="card"><div class="card-body">
+        <span class="eyebrow">Recent Book Views</span>
+        <div class="stat-value" style="color:var(--charcoal);" id="recentViews">—</div>
+      </div></div>
+      <div class="card"><div class="card-body">
+        <span class="eyebrow">Recent Outbound Clicks</span>
+        <div class="stat-value" style="color:var(--charcoal);" id="recentClicks">—</div>
+      </div></div>
+    </div>
+    <p class="badge-note" id="activityNote" style="margin-top:18px;"></p>
+  </div>
+</section>
+
+<section class="section" style="background:var(--cream);">
+  <div class="container">
+    <div class="eyebrow">Featured Campaigns</div>
+    <h2 style="margin-bottom:8px;">Platform Campaigns</h2>
+    <p style="max-width:600px;color:#6b665c;margin-bottom:32px;">A selection of campaigns running on Mubyhin Digital Solution. Statistics shown are recorded directly by Mubyhin — never attributed to Amazon, Inkitt or any other third-party platform.</p>
+    <div class="grid grid-3" id="featuredPreview">
+      <div class="loading-state"><div class="spinner"></div>Loading featured campaigns…</div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;margin-bottom:36px;">
+      <div>
+        <div class="eyebrow">Campaign Library</div>
+        <h2>Latest Campaigns</h2>
+      </div>
+      <a href="/campaigns.html" class="btn btn-outline btn-sm">View All Campaigns</a>
+    </div>
+    <div class="grid grid-3" id="campaignPreview">
+      <div class="loading-state"><div class="spinner"></div>Loading campaigns…</div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-dark">
+  <div class="container">
+    <div class="eyebrow">How It Works</div>
+    <h2 style="margin-bottom:40px;">From manuscript to measurable reach</h2>
+    <div class="grid grid-3">
+      <div><div class="mono" style="color:var(--bronze-light);font-size:0.8rem;">01</div><h3 style="color:var(--paper)">Create Campaign</h3><p style="color:rgba(250,247,240,0.65)">Add the author, book and publishing links in one guided form.</p></div>
+      <div><div class="mono" style="color:var(--bronze-light);font-size:0.8rem;">02</div><h3 style="color:var(--paper)">48-Hour Activation</h3><p style="color:rgba(250,247,240,0.65)">Every campaign activates on a persistent countdown before going fully live.</p></div>
+      <div><div class="mono" style="color:var(--bronze-light);font-size:0.8rem;">03</div><h3 style="color:var(--paper)">Reader Discovery</h3><p style="color:rgba(250,247,240,0.65)">The campaign enters the public library where readers can discover and engage.</p></div>
+      <div><div class="mono" style="color:var(--bronze-light);font-size:0.8rem;">04</div><h3 style="color:var(--paper)">Campaign Intelligence</h3><p style="color:rgba(250,247,240,0.65)">Every view, session and outbound click is tracked and attributed to the campaign.</p></div>
+      <div><div class="mono" style="color:var(--bronze-light);font-size:0.8rem;">05</div><h3 style="color:var(--paper)">Measure Growth</h3><p style="color:rgba(250,247,240,0.65)">Reports and analytics show reach, engagement and audience growth over time.</p></div>
+    </div>
+    <a href="/how-it-works.html" class="btn btn-outline-light" style="margin-top:36px;">See the Full Process</a>
+  </div>
+</section>
+
+<section class="section" style="background:var(--charcoal) url('/images/cta-editorial.svg') center/cover; position:relative;">
+  <div style="position:absolute;inset:0;background:rgba(11,10,8,0.72);"></div>
+  <div class="container" style="position:relative;text-align:center;">
+    <h2 style="color:var(--paper);">Ready to launch your campaign?</h2>
+    <p style="color:rgba(250,247,240,0.75);max-width:520px;margin:0 auto 28px;">Join the authors already building measurable reach on Mubyhin Digital Solution.</p>
+    <a href="/campaigns/new" class="btn btn-bronze">Start a Campaign</a>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0;">
+  <div class="container">
+    <div class="ad-slot">Advertisement space — no ad provider configured</div>
+  </div>
+</section>
+
+<footer class="footer"><div id="footerMount"></div></footer>
+
+<script src="/js/partials.js"></script>
+<script src="/js/shared.js"></script>
+<script>
+async function loadOverview() {
+  try {
+    const o = await MDS.api('/api/platform/overview');
+    document.getElementById('statTotalCampaigns').setAttribute('data-count', o.totalCampaigns);
+    document.getElementById('statReach').setAttribute('data-count', o.globalReach);
+    document.getElementById('statAuthors').setAttribute('data-count', o.authorsCampaigned);
+    document.getElementById('statRevenue').setAttribute('data-count', o.campaignRevenue);
+    document.getElementById('statGains').setAttribute('data-count', o.authorGains);
+    MDS.animateAllCounters(document.getElementById('statsGrid'));
+    document.getElementById('overviewUpdated').textContent = 'Recorded ' + new Date(o.updatedAt).toLocaleDateString();
+  } catch (e) {
+    console.error('Failed to load platform overview:', e);
+    document.getElementById('overviewUpdated').textContent = 'Unable to load platform figures — is the server running?';
+    document.getElementById('overviewUpdated').style.color = '#d9704a';
+  }
+}
+
+async function loadActivity() {
+  try {
+    const a = await MDS.api('/api/platform/activity');
+    document.getElementById('liveReaders').textContent = a.liveReaders;
+    document.getElementById('activeCampaigns').textContent = a.activeCampaigns;
+    document.getElementById('recentViews').textContent = a.recentBookViews;
+    document.getElementById('recentClicks').textContent = a.recentClicks;
+    document.getElementById('activityNote').textContent = a.usingFallback
+      ? 'No campaign activity has been recorded yet — figures will update as readers arrive.'
+      : 'Last updated ' + new Date(a.lastUpdated).toLocaleTimeString();
+    document.getElementById('activityNote').style.color = '';
+  } catch (e) {
+    console.error('Failed to load platform activity:', e);
+    ['liveReaders', 'activeCampaigns', 'recentViews', 'recentClicks'].forEach(id => document.getElementById(id).textContent = '—');
+    document.getElementById('activityNote').textContent = 'Unable to load activity data — is the server running?';
+    document.getElementById('activityNote').style.color = '#d9704a';
+  }
+}
+
+function campaignCard(c) {
+  const cover = c.book.cover || '/images/book-placeholder-1.svg';
+  const featuredBadge = c.origin === 'platform' ? '<span class="badge-note" style="color:var(--bronze);">Featured</span>' : '';
+  return `<a href="/campaigns/${c.slug}" class="card">
+    <div class="card-media"><img src="${cover}" alt="${MDS.escapeHtml(c.book.title)} cover" loading="lazy"></div>
+    <div class="card-body">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="status-pill status-${c.status}">${MDS.statusLabel(c.status)}</span>
+        ${featuredBadge}
+      </div>
+      <div class="card-genre">${MDS.escapeHtml(c.book.genre)}</div>
+      <div class="card-title">${MDS.escapeHtml(c.book.title)}</div>
+      <div class="card-author">by ${MDS.escapeHtml(c.author.name)}</div>
+      <div class="card-metrics">
+        <span>Reach ${c.stats.reach.toLocaleString()}</span>
+        <span>Views ${c.stats.bookViews.toLocaleString()}</span>
+        <span>Clicks ${c.stats.externalClicks.toLocaleString()}</span>
+      </div>
+    </div>
+  </a>`;
+}
+
+async function loadCampaignPreview() {
+  const el = document.getElementById('campaignPreview');
+  const featuredEl = document.getElementById('featuredPreview');
+  try {
+    const list = await MDS.api('/api/campaigns?sort=newest');
+    if (list.length === 0) {
+      el.innerHTML = '<div class="empty-state">No campaigns published yet. Be the first — start a campaign.</div>';
+      featuredEl.innerHTML = '<div class="empty-state">No featured campaigns yet.</div>';
+      return;
+    }
+    el.innerHTML = list.slice(0, 3).map(campaignCard).join('');
+
+    const featured = list.filter(c => c.origin === 'platform').slice(0, 3);
+    featuredEl.innerHTML = featured.length
+      ? featured.map(campaignCard).join('')
+      : '<div class="empty-state">No featured campaigns yet.</div>';
+  } catch (e) {
+    el.innerHTML = '<div class="empty-state">Unable to load campaigns right now.</div>';
+    featuredEl.innerHTML = '<div class="empty-state">Unable to load campaigns right now.</div>';
+  }
+}
+
+loadOverview();
+loadActivity();
+loadCampaignPreview();
+setInterval(loadActivity, 2 * 60 * 1000);
+</script>
+</body>
+</html>

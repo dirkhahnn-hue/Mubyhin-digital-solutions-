@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Services — Mubyhin Digital Solution</title>
+<link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<header class="nav"><div id="navMount"></div></header>
+
+<section class="section" style="padding-bottom:0;">
+  <div class="container">
+    <div class="eyebrow">Services</div>
+    <h1 style="font-size:clamp(2rem,4vw,3rem);">Everything a book campaign needs</h1>
+    <p style="max-width:620px;color:#6b665c;">From first draft to global reach, Mubyhin Digital Solution supports every stage of a book campaign.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container grid grid-3" id="servicesGrid"></div>
+</section>
+
+<footer class="footer"><div id="footerMount"></div></footer>
+<script src="/js/partials.js"></script>
+<script src="/js/shared.js"></script>
+<script>
+const services = [
+  { name: 'Book Campaign Promotion', img: 'service-campaign-promotion', desc: 'Coordinated promotion of your book campaign across the Mubyhin platform and its public campaign library.' },
+  { name: 'Reader Outreach', img: 'service-reader-outreach', desc: 'Surface your campaign to readers actively discovering books in your genre.' },
+  { name: 'Audience Growth', img: 'service-audience-growth', desc: 'Track and grow your campaign audience with real session and engagement data.' },
+  { name: 'Campaign Intelligence', img: 'service-campaign-intelligence', desc: 'Understand exactly how readers engage with your campaign, from page view to outbound click.' },
+  { name: 'Book Launch Campaigns', img: 'service-launch-campaigns', desc: 'Purpose-built launch campaigns with a structured 48-hour activation window.' },
+  { name: 'Reader Engagement', img: 'service-reader-engagement', desc: 'CTA and lead capture tools designed to convert readers into engaged fans.' },
+  { name: 'Campaign Analytics', img: 'service-campaign-analytics', desc: 'Reach, views, sessions and clicks — visualized clearly for every campaign.' },
+  { name: 'Campaign Reporting', img: 'service-campaign-reporting', desc: 'Professional campaign reports summarizing performance for authors and teams.' },
+  { name: 'Global Campaigns', img: 'service-global-campaigns', desc: 'A single platform for authors and campaigns operating across international markets.' }
+];
+
+document.getElementById('servicesGrid').innerHTML = services.map(s => `
+  <div class="card">
+    <div class="card-media" style="aspect-ratio:4/3;"><img src="/images/${s.img}.svg" alt="${s.name}" loading="lazy"></div>
+    <div class="card-body">
+      <div class="card-title">${s.name}</div>
+      <p style="color:#6b665c;font-size:0.9rem;flex:1;">${s.desc}</p>
+      <a href="/how-it-works.html" class="btn btn-outline btn-sm" style="align-self:flex-start;">Learn More</a>
+    </div>
+  </div>
+`).join('');
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manage Books — Mubyhin Digital Solution</title>
+<link rel="stylesheet" href="/css/main.css">
+<style>
+.mgmt-tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:36px; }
+.mgmt-tabs a { padding:10px 16px; border:1px solid var(--line); border-radius:20px; font-size:0.82rem; font-family:'IBM Plex Mono',monospace; }
+.mgmt-tabs a.active { background:var(--charcoal); color:var(--paper); border-color:var(--charcoal); }
+</style>
+</head>
+<body>
+<header class="nav"><div id="navMount"></div></header>
+<section class="section" style="padding-bottom:0;">
+  <div class="container">
+    <div class="eyebrow">Campaign Management</div>
+    <h1 style="font-size:clamp(2rem,4vw,2.8rem);">Books</h1>
+    <div class="mgmt-tabs">
+      <a href="/manage.html">Dashboard</a>
+      <a href="/campaigns/new">+ New Campaign</a>
+      <a href="/manage-authors.html">Authors</a>
+      <a href="/manage-books.html" class="active">Books</a>
+      <a href="/manage-campaigns.html">Campaigns</a>
+      <a href="/manage-analytics.html">Analytics</a>
+      <a href="/manage-reports.html">Reports</a>
+      <a href="/manage-settings.html">Settings</a>
+    </div>
+  </div>
+</section>
+<section class="section" style="padding-top:0;">
+  <div class="container">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Book ID</th><th>Title</th><th>Author</th><th>Genre</th><th>Campaign Status</th><th>Actions</th></tr></thead>
+        <tbody id="tbody"><tr><td colspan="6" class="empty-state">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<footer class="footer"><div id="footerMount"></div></footer>
+<script src="/js/partials.js"></script>
+<script src="/js/shared.js"></script>
+<script>
+async function load() {
+  const tbody = document.getElementById('tbody');
+  try {
+    const books = await MDS.api('/api/books');
+    if (books.length === 0) { tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No books yet.</td></tr>'; return; }
+    tbody.innerHTML = books.map(b => `
+      <tr>
+        <td class="mono badge-note">${b.id}</td>
+        <td>${MDS.escapeHtml(b.title)}</td>
+        <td>${b.author ? MDS.escapeHtml(b.author.name) : '—'}</td>
+        <td>${MDS.escapeHtml(b.genre)}</td>
+        <td>${b.campaignStatus ? `<span class="status-pill status-${b.campaignStatus}">${MDS.statusLabel(b.campaignStatus)}</span>` : '—'}</td>
+        <td>${b.campaignSlug ? `<button onclick="location.href='/campaigns/${b.campaignSlug}'" style="padding:6px 12px;font-size:0.7rem;border:1px solid var(--line);background:var(--white);border-radius:2px;cursor:pointer;font-family:'IBM Plex Mono',monospace;">View Campaign</button>` : '—'}</td>
+      </tr>
+    `).join('');
+  } catch (e) { tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Unable to load books.</td></tr>'; }
+}
+load();
+</script>
+</body>
+</html>

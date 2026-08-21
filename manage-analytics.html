@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analytics — Mubyhin Digital Solution</title>
+<link rel="stylesheet" href="/css/main.css">
+<style>
+.mgmt-tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:36px; }
+.mgmt-tabs a { padding:10px 16px; border:1px solid var(--line); border-radius:20px; font-size:0.82rem; font-family:'IBM Plex Mono',monospace; }
+.mgmt-tabs a.active { background:var(--charcoal); color:var(--paper); border-color:var(--charcoal); }
+.chart-wrap { background:var(--white); border:1px solid var(--line); border-radius:2px; padding:20px; }
+</style>
+</head>
+<body>
+<header class="nav"><div id="navMount"></div></header>
+<section class="section" style="padding-bottom:0;">
+  <div class="container">
+    <div class="eyebrow">Campaign Management</div>
+    <h1 style="font-size:clamp(2rem,4vw,2.8rem);">Analytics</h1>
+    <div class="mgmt-tabs">
+      <a href="/manage.html">Dashboard</a>
+      <a href="/campaigns/new">+ New Campaign</a>
+      <a href="/manage-authors.html">Authors</a>
+      <a href="/manage-books.html">Books</a>
+      <a href="/manage-campaigns.html">Campaigns</a>
+      <a href="/manage-analytics.html" class="active">Analytics</a>
+      <a href="/manage-reports.html">Reports</a>
+      <a href="/manage-settings.html">Settings</a>
+    </div>
+  </div>
+</section>
+<section class="section" style="padding-top:0;">
+  <div class="container">
+    <div class="grid grid-4" id="totals" style="margin-bottom:40px;"></div>
+    <div class="grid grid-3">
+      <div class="chart-wrap"><h3 style="font-size:1rem;">Reach by Campaign</h3><canvas id="chartReach" height="240"></canvas></div>
+      <div class="chart-wrap"><h3 style="font-size:1rem;">Status Breakdown</h3><canvas id="chartStatus" height="240"></canvas></div>
+      <div class="chart-wrap"><h3 style="font-size:1rem;">Genre Distribution</h3><canvas id="chartGenre" height="240"></canvas></div>
+    </div>
+  </div>
+</section>
+<footer class="footer"><div id="footerMount"></div></footer>
+<script src="/js/partials.js"></script>
+<script src="/js/shared.js"></script>
+<script>
+function drawBars(canvasId, items, color) {
+  const canvas = document.getElementById(canvasId);
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width = canvas.clientWidth; const h = canvas.height = 240;
+  ctx.clearRect(0,0,w,h);
+  if (items.length === 0) { ctx.fillStyle = '#8a8378'; ctx.font = '12px monospace'; ctx.textAlign='center'; ctx.fillText('No data yet', w/2, h/2); return; }
+  const max = Math.max(1, ...items.map(i => i.value));
+  const barW = Math.min(50, (w - 40) / items.length - 14);
+  const gap = (w - 40 - barW * items.length) / Math.max(1, items.length - 1);
+  items.forEach((item, i) => {
+    const x = 20 + i * (barW + gap);
+    const barH = (item.value / max) * (h - 60);
+    ctx.fillStyle = color;
+    ctx.fillRect(x, h - 30 - barH, barW, barH);
+    ctx.fillStyle = '#4a463d'; ctx.font = '10px monospace'; ctx.textAlign = 'center';
+    ctx.fillText(item.label.slice(0,10), x + barW/2, h - 12);
+    ctx.fillText(String(item.value), x + barW/2, h - 34 - barH);
+  });
+}
+
+function drawDonut(canvasId, segments) {
+  const canvas = document.getElementById(canvasId);
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width = canvas.clientWidth; const h = canvas.height = 240;
+  ctx.clearRect(0,0,w,h);
+  const total = segments.reduce((s,x)=>s+x.value,0);
+  const cx = w/2, cy = h/2 - 10, r = 70;
+  if (total === 0) { ctx.strokeStyle = '#e5e0d5'; ctx.lineWidth = 22; ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.stroke();
+    ctx.fillStyle = '#8a8378'; ctx.font='12px monospace'; ctx.textAlign='center'; ctx.fillText('No data yet', cx, cy); return; }
+  let start = -Math.PI/2;
+  const colors = ['#a9743c','#1c1a17','#c9975f','#6b665c','#3a352c','#8f5f2e'];
+  segments.forEach((seg,i) => {
+    const angle = (seg.value/total)*Math.PI*2;
+    ctx.strokeStyle = colors[i % colors.length]; ctx.lineWidth = 22;
+    ctx.beginPath(); ctx.arc(cx,cy,r,start,start+angle); ctx.stroke();
+    start += angle;
+  });
+  let ly = cy + r + 24;
+  ctx.textAlign = 'left'; ctx.font = '10px monospace';
+  segments.forEach((seg,i) => {
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.fillRect(cx - r, ly - 8, 8, 8);
+    ctx.fillStyle = '#4a463d';
+    ctx.fillText(`${seg.label} (${seg.value})`, cx - r + 14, ly);
+    ly += 16;
+  });
+}
+
+async function load() {
+  try {
+    const campaigns = await MDS.api('/api/campaigns');
+    const totalReach = campaigns.reduce((s,c) => s + c.stats.reach, 0);
+    const totalViews = campaigns.reduce((s,c) => s + c.stats.bookViews, 0);
+    const totalClicks = campaigns.reduce((s,c) => s + c.stats.externalClicks, 0);
+    const totalLeads = campaigns.reduce((s,c) => s + c.stats.leads, 0);
+
+    document.getElementById('totals').innerHTML = `
+      <div class="stat-mini" style="background:var(--white);border:1px solid var(--line);padding:18px;"><div style="font-family:'IBM Plex Mono',monospace;font-size:1.5rem;font-weight:600;">${campaigns.length}</div><div class="badge-note">Total Campaigns</div></div>
+      <div class="stat-mini" style="background:var(--white);border:1px solid var(--line);padding:18px;"><div style="font-family:'IBM Plex Mono',monospace;font-size:1.5rem;font-weight:600;">${totalReach}</div><div class="badge-note">Combined Reach</div></div>
+      <div class="stat-mini" style="background:var(--white);border:1px solid var(--line);padding:18px;"><div style="font-family:'IBM Plex Mono',monospace;font-size:1.5rem;font-weight:600;">${totalClicks}</div><div class="badge-note">External Clicks</div></div>
+      <div class="stat-mini" style="background:var(--white);border:1px solid var(--line);padding:18px;"><div style="font-family:'IBM Plex Mono',monospace;font-size:1.5rem;font-weight:600;">${totalLeads}</div><div class="badge-note">Leads</div></div>
+    `;
+
+    drawBars('chartReach', campaigns.slice(0,8).map(c => ({ label: c.book.title, value: c.stats.reach })), '#a9743c');
+
+    const statusCounts = {};
+    campaigns.forEach(c => statusCounts[c.status] = (statusCounts[c.status]||0)+1);
+    drawDonut('chartStatus', Object.entries(statusCounts).map(([k,v]) => ({ label: MDS.statusLabel(k), value: v })));
+
+    const genreCounts = {};
+    campaigns.forEach(c => genreCounts[c.book.genre] = (genreCounts[c.book.genre]||0)+1);
+    drawDonut('chartGenre', Object.entries(genreCounts).map(([k,v]) => ({ label: k, value: v })));
+  } catch (e) {}
+}
+load();
+</script>
+</body>
+</html>

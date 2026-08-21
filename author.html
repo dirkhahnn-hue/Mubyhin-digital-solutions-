@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Author — Mubyhin Digital Solution</title>
+<link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+<header class="nav"><div id="navMount"></div></header>
+<div id="content"><div class="loading-state" style="padding:120px 0;"><div class="spinner"></div>Loading author…</div></div>
+<footer class="footer"><div id="footerMount"></div></footer>
+<script src="/js/partials.js"></script>
+<script src="/js/shared.js"></script>
+<script>
+const authorId = new URLSearchParams(location.search).get('id');
+
+function campaignCard(c) {
+  const cover = c.book.cover || '/images/book-placeholder-1.svg';
+  return `<a href="/campaigns/${c.slug}" class="card">
+    <div class="card-media"><img src="${cover}" alt="${MDS.escapeHtml(c.book.title)}" loading="lazy"></div>
+    <div class="card-body">
+      <span class="status-pill status-${c.status}">${MDS.statusLabel(c.status)}</span>
+      <div class="card-title">${MDS.escapeHtml(c.book.title)}</div>
+      <div class="card-metrics"><span>Reach ${c.stats.reach.toLocaleString()}</span><span>Views ${c.stats.bookViews.toLocaleString()}</span></div>
+    </div>
+  </a>`;
+}
+
+async function load() {
+  if (!authorId) { document.getElementById('content').innerHTML = '<div class="empty-state" style="padding:120px 0;">No author specified.</div>'; return; }
+  try {
+    const a = await MDS.api(`/api/authors/${authorId}`);
+    document.title = `${a.name} — Mubyhin Digital Solution`;
+    const totalReach = a.campaigns.reduce((s, c) => s + c.stats.reach, 0);
+    const totalViews = a.campaigns.reduce((s, c) => s + c.stats.bookViews, 0);
+    const totalClicks = a.campaigns.reduce((s, c) => s + c.stats.externalClicks, 0);
+
+    document.getElementById('content').innerHTML = `
+    <section class="section" style="padding-bottom:0;">
+      <div class="container two-col" style="align-items:center;">
+        <div>
+          <div class="eyebrow">Author Profile</div>
+          <h1>${MDS.escapeHtml(a.name)}</h1>
+          <p style="color:#4a463d;max-width:560px;">${MDS.escapeHtml(a.bio || 'No biography provided yet.')}</p>
+          <a href="/campaigns.html" class="btn btn-outline btn-sm">Back to Campaigns</a>
+        </div>
+        <div class="card-media" style="max-width:220px;border-radius:50%;overflow:hidden;border:1px solid var(--line);margin:0 auto;">
+          <img src="${a.photo || '/images/author-placeholder-1.svg'}" alt="${MDS.escapeHtml(a.name)}">
+        </div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="container">
+        <div class="grid grid-3" style="margin-bottom:48px;">
+          <div class="stat-mini" style="background:var(--white);border:1px solid var(--line);padding:20px;border-radius:2px;"><div style="font-family:'IBM Plex Mono',monospace;font-size:1.6rem;font-weight:600;">${totalReach}</div><div class="badge-note">Combined Campaign Reach</div></div>
+          <div class="stat-mini" style="background:var(--white);border:1px solid var(--line);padding:20px;border-radius:2px;"><div style="font-family:'IBM Plex Mono',monospace;font-size:1.6rem;font-weight:600;">${totalViews}</div><div class="badge-note">Book Views</div></div>
+          <div class="stat-mini" style="background:var(--white);border:1px solid var(--line);padding:20px;border-radius:2px;"><div style="font-family:'IBM Plex Mono',monospace;font-size:1.6rem;font-weight:600;">${totalClicks}</div><div class="badge-note">External Clicks</div></div>
+        </div>
+        <div class="eyebrow">Books &amp; Campaigns</div>
+        <h2 style="margin-bottom:24px;">${a.name}'s Campaigns</h2>
+        <div class="grid grid-3">
+          ${a.campaigns.length ? a.campaigns.map(campaignCard).join('') : '<div class="empty-state">No campaigns yet.</div>'}
+        </div>
+      </div>
+    </section>`;
+    MDS.track('AUTHOR_VIEW', null, null);
+  } catch (e) {
+    document.getElementById('content').innerHTML = '<div class="empty-state" style="padding:120px 0;">Author not found.</div>';
+  }
+}
+load();
+</script>
+</body>
+</html>

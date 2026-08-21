@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campaign Report — Mubyhin Digital Solution</title>
+<link rel="stylesheet" href="/css/main.css">
+<style>
+@media print {
+  .nav, .footer, .no-print { display: none !important; }
+  body { background: white; }
+}
+</style>
+</head>
+<body>
+<header class="nav no-print"><div id="navMount"></div></header>
+<div id="content"><div class="loading-state" style="padding:120px 0;"><div class="spinner"></div>Loading report…</div></div>
+<footer class="footer no-print"><div id="footerMount"></div></footer>
+<script src="/js/partials.js"></script>
+<script src="/js/shared.js"></script>
+<script>
+const campaignId = new URLSearchParams(location.search).get('id');
+
+async function load() {
+  if (!campaignId) { document.getElementById('content').innerHTML = '<div class="empty-state" style="padding:120px 0;">No campaign specified.</div>'; return; }
+  try {
+    const c = await MDS.api(`/api/campaigns/${campaignId}`);
+    document.title = `Report — ${c.book.title}`;
+    const linksRows = c.publishingLinks.length ? c.publishingLinks.map(l => `<tr><td>${MDS.platformLabel(l.platform)}</td><td>${l.clicks}</td><td><a href="${l.url}" target="_blank" style="color:var(--bronze);">${l.url}</a></td></tr>`).join('')
+      : '<tr><td colspan="3" class="badge-note">No publishing links supplied.</td></tr>';
+
+    document.getElementById('content').innerHTML = `
+    <section class="section">
+      <div class="container" style="max-width:900px;">
+        <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:12px;">
+          <a href="/campaigns/${c.slug}" class="btn btn-outline btn-sm">Back to Campaign</a>
+          <button onclick="window.print()" class="btn btn-outline btn-sm">Print / Export</button>
+        </div>
+        <div class="eyebrow">Campaign Report</div>
+        <h1 style="font-size:clamp(1.8rem,3.6vw,2.6rem);">${MDS.escapeHtml(c.book.title)}</h1>
+        <p class="mono badge-note">Campaign ID ${c.id} &nbsp;•&nbsp; Book ID ${c.book.id} &nbsp;•&nbsp; Generated ${new Date().toLocaleString()}</p>
+        <span class="status-pill status-${c.status}">${MDS.statusLabel(c.status)}</span>
+
+        <div class="divider"></div>
+        <h3>Campaign Summary</h3>
+        <p style="color:#4a463d;">${MDS.escapeHtml(c.campaign_objective || c.objective || '')}</p>
+        <table class="data-table" style="margin-bottom:24px;">
+          <tr><th>Author</th><td>${MDS.escapeHtml(c.author.name)}</td></tr>
+          <tr><th>Genre</th><td>${MDS.escapeHtml(c.book.genre)}</td></tr>
+          <tr><th>Target Audience</th><td>${MDS.escapeHtml(c.targetAudience || '—')}</td></tr>
+          <tr><th>Start Date</th><td>${c.startDate ? new Date(c.startDate).toLocaleDateString() : '—'}</td></tr>
+          <tr><th>End Date</th><td>${c.endDate ? new Date(c.endDate).toLocaleDateString() : '—'}</td></tr>
+        </table>
+
+        <h3>Performance</h3>
+        <div class="grid grid-4" style="margin-bottom:24px;">
+          <div class="stat-mini" style="background:var(--white);border:1px solid var(--line);padding:16px;"><div style="font-family:'IBM Plex Mono',monospace;font-size:1.3rem;font-weight:600;">${c.stats.reach}</div><div class="badge-note">Reach</div></div>
+          <div class="stat-mini" style="background:var(--white);border:1px solid var(--line);padding:16px;"><div style="font-family:'IBM Plex Mono',monospace;font-size:1.3rem;font-weight:600;">${c.stats.bookViews}</div><div class="badge-note">Views</div></div>
+          <div class="stat-mini" style="background:var(--white);border:1px solid var(--line);padding:16px;"><div style="font-family:'IBM Plex Mono',monospace;font-size:1.3rem;font-weight:600;">${c.stats.readerSessions}</div><div class="badge-note">Reader Activity</div></div>
+          <div class="stat-mini" style="background:var(--white);border:1px solid var(--line);padding:16px;"><div style="font-family:'IBM Plex Mono',monospace;font-size:1.3rem;font-weight:600;">${c.stats.externalClicks}</div><div class="badge-note">External Clicks</div></div>
+        </div>
+
+        <h3>Publishing Links &amp; Platform Clicks</h3>
+        <table class="data-table" style="margin-bottom:24px;">
+          <thead><tr><th>Platform</th><th>Clicks</th><th>URL</th></tr></thead>
+          <tbody>${linksRows}</tbody>
+        </table>
+
+        <h3>Author</h3>
+        <p style="color:#4a463d;">${MDS.escapeHtml(c.author.bio || 'No biography provided.')}</p>
+      </div>
+    </section>`;
+  } catch (e) {
+    document.getElementById('content').innerHTML = '<div class="empty-state" style="padding:120px 0;">Campaign not found.</div>';
+  }
+}
+load();
+</script>
+</body>
+</html>

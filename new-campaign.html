@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start a Campaign — Mubyhin Digital Solution</title>
+<link rel="stylesheet" href="/css/main.css">
+<style>
+.cover-upload { border: 1px dashed var(--line); border-radius: var(--radius); padding: 20px; text-align: center; background: var(--white); }
+.cover-preview { max-width: 160px; margin: 0 auto 14px; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: var(--cream); }
+.cover-preview img { width: 100%; display: block; aspect-ratio: 3/4; object-fit: cover; }
+.cover-upload input[type="file"] { display: block; margin: 0 auto; font-size: 0.82rem; }
+</style>
+</head>
+<body>
+<header class="nav"><div id="navMount"></div></header>
+
+<section class="section" style="padding-bottom:0;">
+  <div class="container">
+    <div class="eyebrow">New Campaign</div>
+    <h1 style="font-size:clamp(2rem,4vw,2.8rem);">Publish a Book Campaign</h1>
+    <p style="max-width:600px;color:#6b665c;">Fill in the author, book and campaign details below. Publishing generates a unique Book ID and Campaign ID and starts the 48-hour activation window.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container" style="max-width:820px;">
+    <form id="campaignForm" novalidate>
+
+      <div class="form-section">
+        <h3>Author</h3>
+        <div class="form-grid">
+          <div class="field" id="f-authorName">
+            <label>Author Name *</label>
+            <input type="text" name="authorName" required>
+            <div class="field-error"></div>
+          </div>
+          <div class="field">
+            <label>Author Email</label>
+            <input type="email" name="authorEmail">
+          </div>
+        </div>
+        <div class="field">
+          <label>Author Bio</label>
+          <textarea name="authorBio" rows="3"></textarea>
+        </div>
+        <div class="field">
+          <label>Author Photo URL</label>
+          <input type="text" name="authorPhoto" placeholder="/images/author-placeholder-1.svg">
+          <div class="field-hint">Leave blank to use a Mubyhin placeholder image.</div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3>Book</h3>
+        <div class="form-grid">
+          <div class="field" id="f-bookTitle">
+            <label>Book Title *</label>
+            <input type="text" name="bookTitle" required>
+            <div class="field-error"></div>
+          </div>
+          <div class="field">
+            <label>Subtitle</label>
+            <input type="text" name="bookSubtitle">
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Genre</label>
+            <select name="bookGenre">
+              <option>Fiction</option><option>Horror</option><option>Romance</option>
+              <option>Fantasy</option><option>Science Fiction</option><option>Thriller</option>
+              <option>Mystery</option><option>Literary Fiction</option><option>Young Adult</option>
+              <option>Non-Fiction</option><option>Poetry</option><option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Tags (comma-separated)</label>
+            <input type="text" name="bookTags" placeholder="Dark Fantasy, Occult">
+          </div>
+        </div>
+        <div class="field">
+          <label>Description</label>
+          <textarea name="bookDescription" rows="3"></textarea>
+        </div>
+        <div class="field">
+          <label>Publication Date</label>
+          <input type="date" name="publicationDate">
+        </div>
+
+        <div class="field">
+          <label>Book Cover</label>
+          <div class="cover-upload">
+            <div class="cover-preview" id="coverPreviewWrap" style="display:none;">
+              <img id="coverPreviewImg" alt="Cover preview">
+            </div>
+            <input type="file" id="coverFile" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+            <div class="field-hint">PNG, JPEG, WEBP or SVG — up to 2MB. Leave empty to use a Mubyhin placeholder cover.</div>
+            <div class="field-error" id="coverError"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3>Campaign</h3>
+        <div class="field" id="f-campaignName">
+          <label>Campaign Name *</label>
+          <input type="text" name="campaignName" required>
+          <div class="field-error"></div>
+        </div>
+        <div class="field">
+          <label>Campaign Objective</label>
+          <textarea name="campaignObjective" rows="2"></textarea>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Target Audience</label>
+            <input type="text" name="targetAudience">
+          </div>
+          <div class="field"></div>
+          <div class="field">
+            <label>Start Date</label>
+            <input type="date" name="startDate">
+          </div>
+          <div class="field">
+            <label>End Date</label>
+            <input type="date" name="endDate">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3>Publishing Platform</h3>
+        <p class="field-hint" style="margin-top:-10px;margin-bottom:18px;">Choose where readers can read or buy this book, then paste the link. You can only add one platform at a time — publish now and edit later to add more.</p>
+        <div class="form-grid">
+          <div class="field">
+            <label>Platform</label>
+            <select name="platform" id="platformSelect">
+              <option value="">No publishing link yet</option>
+              <option value="amazon">Amazon</option>
+              <option value="inkitt">Inkitt</option>
+              <option value="goodreads">Goodreads</option>
+              <option value="apple_books">Apple Books</option>
+              <option value="kobo">Kobo</option>
+              <option value="barnes_noble">Barnes &amp; Noble</option>
+              <option value="google_play">Google Play Books</option>
+              <option value="author_website">Author Website</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="field" id="f-platformUrl">
+            <label>Link</label>
+            <input type="url" name="platformUrl" id="platformUrlInput" placeholder="https://…" disabled>
+            <div class="field-error"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3>Starting Statistics <span class="badge-note">(optional)</span></h3>
+        <p class="field-hint" style="margin-top:-10px;margin-bottom:18px;">If this campaign already has recorded activity elsewhere (e.g. a prior serialization run), enter starting figures here. These are recorded as Mubyhin campaign statistics — never attributed to Amazon, Inkitt or any other platform — and are added on top of real activity tracked going forward.</p>
+        <div class="form-grid">
+          <div class="field"><label>Starting Reach</label><input type="number" name="startingReach" min="0" placeholder="0"></div>
+          <div class="field"><label>Starting Book Views</label><input type="number" name="startingBookViews" min="0" placeholder="0"></div>
+          <div class="field"><label>Starting External Clicks</label><input type="number" name="startingExternalClicks" min="0" placeholder="0"></div>
+          <div class="field"><label>Starting Reader Sessions</label><input type="number" name="startingReaderSessions" min="0" placeholder="0"></div>
+          <div class="field"><label>Recorded Campaign Live Activity</label><input type="number" name="recordedLiveActivity" min="0" placeholder="0"><div class="field-hint">A separate operator-recorded snapshot — never conflated with real-time Live Readers.</div></div>
+        </div>
+      </div>
+
+      <div id="formError" class="field-error" style="display:none;margin-bottom:16px;"></div>
+      <button type="submit" class="btn btn-bronze btn-block" id="submitBtn">Publish Campaign</button>
+    </form>
+  </div>
+</section>
+
+<footer class="footer"><div id="footerMount"></div></footer>
+<script src="/js/partials.js"></script>
+<script src="/js/shared.js"></script>
+<script>
+const form = document.getElementById('campaignForm');
+const submitBtn = document.getElementById('submitBtn');
+let submitting = false;
+let coverDataUrl = '';
+
+// ---- Platform select enables/disables the URL field ----
+const platformSelect = document.getElementById('platformSelect');
+const platformUrlInput = document.getElementById('platformUrlInput');
+platformSelect.addEventListener('change', () => {
+  const has = !!platformSelect.value;
+  platformUrlInput.disabled = !has;
+  platformUrlInput.required = has;
+  if (!has) platformUrlInput.value = '';
+});
+
+// ---- Cover file upload: validate, preview, encode ----
+const coverFile = document.getElementById('coverFile');
+const coverPreviewWrap = document.getElementById('coverPreviewWrap');
+const coverPreviewImg = document.getElementById('coverPreviewImg');
+const coverError = document.getElementById('coverError');
+const MAX_COVER_BYTES = 2 * 1024 * 1024;
+
+coverFile.addEventListener('change', () => {
+  coverError.textContent = '';
+  const file = coverFile.files[0];
+  if (!file) { coverDataUrl = ''; coverPreviewWrap.style.display = 'none'; return; }
+
+  const okTypes = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'];
+  if (!okTypes.includes(file.type)) {
+    coverError.textContent = 'Please upload a PNG, JPEG, WEBP or SVG image.';
+    coverFile.value = ''; coverDataUrl = ''; coverPreviewWrap.style.display = 'none';
+    return;
+  }
+  if (file.size > MAX_COVER_BYTES) {
+    coverError.textContent = 'Image must be under 2MB.';
+    coverFile.value = ''; coverDataUrl = ''; coverPreviewWrap.style.display = 'none';
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    coverDataUrl = reader.result;
+    coverPreviewImg.src = coverDataUrl;
+    coverPreviewWrap.style.display = 'block';
+  };
+  reader.onerror = () => {
+    coverError.textContent = 'Could not read that file — please try another.';
+  };
+  reader.readAsDataURL(file);
+});
+
+function clearErrors() {
+  form.querySelectorAll('.field').forEach(f => f.classList.remove('has-error'));
+  document.getElementById('formError').style.display = 'none';
+}
+
+function setFieldError(id, message) {
+  const field = document.getElementById(id);
+  field.classList.add('has-error');
+  field.querySelector('.field-error').textContent = message;
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (submitting) return; // duplicate-submission protection
+  clearErrors();
+
+  const fd = new FormData(form);
+  const authorName = fd.get('authorName').trim();
+  const bookTitle = fd.get('bookTitle').trim();
+  const campaignName = fd.get('campaignName').trim();
+  const platform = fd.get('platform');
+  const platformUrl = (fd.get('platformUrl') || '').trim();
+
+  let hasError = false;
+  if (!authorName) { setFieldError('f-authorName', 'Author name is required.'); hasError = true; }
+  if (!bookTitle) { setFieldError('f-bookTitle', 'Book title is required.'); hasError = true; }
+  if (!campaignName) { setFieldError('f-campaignName', 'Campaign name is required.'); hasError = true; }
+  if (platform && !platformUrl) { setFieldError('f-platformUrl', 'Enter a link for the selected platform, or set platform back to "No publishing link yet".'); hasError = true; }
+  if (hasError) return;
+
+  const publishingLinks = {};
+  if (platform && platformUrl) publishingLinks[platform] = platformUrl;
+
+  const startingStats = {
+    reach: fd.get('startingReach') || 0,
+    bookViews: fd.get('startingBookViews') || 0,
+    externalClicks: fd.get('startingExternalClicks') || 0,
+    readerSessions: fd.get('startingReaderSessions') || 0
+  };
+
+  const payload = {
+    author: { name: authorName, email: fd.get('authorEmail').trim(), bio: fd.get('authorBio').trim(), photo: (fd.get('authorPhoto') || '').trim() },
+    book: {
+      title: bookTitle, subtitle: fd.get('bookSubtitle').trim(), genre: fd.get('bookGenre'),
+      description: fd.get('bookDescription').trim(),
+      tags: fd.get('bookTags').trim() ? fd.get('bookTags').split(',').map(t => t.trim()).filter(Boolean) : [],
+      cover: coverDataUrl, publicationDate: fd.get('publicationDate'), isbn: ''
+    },
+    campaign: {
+      name: campaignName, objective: fd.get('campaignObjective').trim(), targetAudience: fd.get('targetAudience').trim(),
+      startDate: fd.get('startDate'), endDate: fd.get('endDate')
+    },
+    publishingLinks,
+    startingStats,
+    recordedLiveActivity: fd.get('recordedLiveActivity') || null
+  };
+
+  submitting = true;
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Publishing…';
+
+  try {
+    const campaign = await MDS.api('/api/campaigns', { method: 'POST', body: JSON.stringify(payload) });
+    MDS.toast(`Campaign published — ${campaign.id}`, 'success');
+    setTimeout(() => { window.location.href = `/campaigns/${campaign.slug}`; }, 700);
+  } catch (err) {
+    document.getElementById('formError').style.display = 'block';
+    document.getElementById('formError').textContent = err.message || 'Something went wrong. Please try again.';
+    submitting = false;
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Publish Campaign';
+  }
+});
+</script>
+</body>
+</html>

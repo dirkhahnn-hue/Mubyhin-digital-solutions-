@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Management Dashboard — Mubyhin Digital Solution</title>
+<link rel="stylesheet" href="/css/main.css">
+<style>
+.mgmt-tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:36px; }
+.mgmt-tabs a { padding:10px 16px; border:1px solid var(--line); border-radius:20px; font-size:0.82rem; font-family:'IBM Plex Mono',monospace; }
+.mgmt-tabs a.active { background:var(--charcoal); color:var(--paper); border-color:var(--charcoal); }
+</style>
+</head>
+<body>
+<header class="nav"><div id="navMount"></div></header>
+
+<section class="section" style="padding-bottom:0;">
+  <div class="container">
+    <div class="eyebrow">Campaign Management</div>
+    <h1 style="font-size:clamp(2rem,4vw,2.8rem);">Dashboard</h1>
+    <div class="mgmt-tabs">
+      <a href="/manage.html" class="active">Dashboard</a>
+      <a href="/campaigns/new">+ New Campaign</a>
+      <a href="/manage-authors.html">Authors</a>
+      <a href="/manage-books.html">Books</a>
+      <a href="/manage-campaigns.html">Campaigns</a>
+      <a href="/manage-analytics.html">Analytics</a>
+      <a href="/manage-reports.html">Reports</a>
+      <a href="/manage-settings.html">Settings</a>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0;">
+  <div class="container">
+    <div class="eyebrow">Platform Overview</div>
+    <h2 style="margin-bottom:24px;">Established Platform Totals</h2>
+    <div class="stats-grid" id="statsGrid" style="border:1px solid var(--line);">
+      <div class="stat-cell" style="background:var(--charcoal);"><div class="stat-value" data-count="0" id="statTotalCampaigns">0</div><div class="stat-label">Total Campaigns</div></div>
+      <div class="stat-cell" style="background:var(--charcoal);"><div class="stat-value" data-count="0" id="statReach">0</div><div class="stat-label">Global Reach</div></div>
+      <div class="stat-cell" style="background:var(--charcoal);"><div class="stat-value" data-count="0" id="statAuthors">0</div><div class="stat-label">Authors Campaigned</div></div>
+      <div class="stat-cell" style="background:var(--charcoal);"><div class="stat-value" data-count="0" data-prefix="$" id="statRevenue">$0</div><div class="stat-label">Campaign Revenue</div></div>
+      <div class="stat-cell" style="background:var(--charcoal);"><div class="stat-value" data-count="0" data-prefix="$" id="statGains">$0</div><div class="stat-label">Author Gains</div></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="eyebrow">Platform Activity</div>
+    <h2 style="margin-bottom:24px;">Live From Real Campaign Events</h2>
+    <div class="grid grid-4">
+      <div class="stat-mini" style="background:var(--white);border:1px solid var(--line);padding:18px;"><span class="live-badge"><span class="live-dot"></span></span><div class="stat-value" style="color:var(--charcoal);font-size:1.5rem;" id="liveReaders">—</div><div class="badge-note">Live Readers</div></div>
+      <div class="stat-mini" style="background:var(--white);border:1px solid var(--line);padding:18px;"><div class="stat-value" style="color:var(--charcoal);font-size:1.5rem;" id="activeCampaigns">—</div><div class="badge-note">Active Campaigns</div></div>
+      <div class="stat-mini" style="background:var(--white);border:1px solid var(--line);padding:18px;"><div class="stat-value" style="color:var(--charcoal);font-size:1.5rem;" id="bookViews">—</div><div class="badge-note">Recent Book Views</div></div>
+      <div class="stat-mini" style="background:var(--white);border:1px solid var(--line);padding:18px;"><div class="stat-value" style="color:var(--charcoal);font-size:1.5rem;" id="extClicks">—</div><div class="badge-note">Recent External Clicks</div></div>
+    </div>
+    <p class="badge-note" id="lastUpdated" style="margin-top:14px;"></p>
+
+    <div class="divider"></div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;">
+      <a href="/campaigns/new" class="btn btn-bronze">+ New Campaign</a>
+      <a href="/manage-campaigns.html" class="btn btn-outline">Manage Campaigns</a>
+      <a href="/manage-analytics.html" class="btn btn-outline">View Analytics</a>
+    </div>
+  </div>
+</section>
+
+<footer class="footer"><div id="footerMount"></div></footer>
+<script src="/js/partials.js"></script>
+<script src="/js/shared.js"></script>
+<script>
+async function load() {
+  try {
+    const o = await MDS.api('/api/platform/overview');
+    document.getElementById('statTotalCampaigns').setAttribute('data-count', o.totalCampaigns);
+    document.getElementById('statReach').setAttribute('data-count', o.globalReach);
+    document.getElementById('statAuthors').setAttribute('data-count', o.authorsCampaigned);
+    document.getElementById('statRevenue').setAttribute('data-count', o.campaignRevenue);
+    document.getElementById('statGains').setAttribute('data-count', o.authorGains);
+    MDS.animateAllCounters(document.getElementById('statsGrid'));
+  } catch (e) {
+    console.error('Failed to load platform overview:', e);
+    document.getElementById('lastUpdated').textContent = 'Unable to reach the server — check it is running (node server/index.js).';
+    document.getElementById('lastUpdated').style.color = '#d9704a';
+    return;
+  }
+  try {
+    const a = await MDS.api('/api/platform/activity');
+    document.getElementById('liveReaders').textContent = a.liveReaders;
+    document.getElementById('activeCampaigns').textContent = a.activeCampaigns;
+    document.getElementById('bookViews').textContent = a.recentBookViews;
+    document.getElementById('extClicks').textContent = a.recentClicks;
+    document.getElementById('lastUpdated').textContent = a.usingFallback ? 'No activity recorded yet.' : 'Last updated ' + new Date(a.lastUpdated).toLocaleTimeString();
+    document.getElementById('lastUpdated').style.color = '';
+  } catch (e) {
+    console.error('Failed to load platform activity:', e);
+    document.getElementById('lastUpdated').textContent = 'Unable to load activity data.';
+    document.getElementById('lastUpdated').style.color = '#d9704a';
+  }
+}
+load();
+setInterval(load, 2 * 60 * 1000);
+</script>
+</body>
+</html>

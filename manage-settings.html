@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings — Mubyhin Digital Solution</title>
+<link rel="stylesheet" href="/css/main.css">
+<style>
+.mgmt-tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:36px; }
+.mgmt-tabs a { padding:10px 16px; border:1px solid var(--line); border-radius:20px; font-size:0.82rem; font-family:'IBM Plex Mono',monospace; }
+.mgmt-tabs a.active { background:var(--charcoal); color:var(--paper); border-color:var(--charcoal); }
+</style>
+</head>
+<body>
+<header class="nav"><div id="navMount"></div></header>
+<section class="section" style="padding-bottom:0;">
+  <div class="container">
+    <div class="eyebrow">Campaign Management</div>
+    <h1 style="font-size:clamp(2rem,4vw,2.8rem);">Settings</h1>
+    <div class="mgmt-tabs">
+      <a href="/manage.html">Dashboard</a>
+      <a href="/campaigns/new">+ New Campaign</a>
+      <a href="/manage-authors.html">Authors</a>
+      <a href="/manage-books.html">Books</a>
+      <a href="/manage-campaigns.html">Campaigns</a>
+      <a href="/manage-analytics.html">Analytics</a>
+      <a href="/manage-reports.html">Reports</a>
+      <a href="/manage-settings.html" class="active">Settings</a>
+    </div>
+  </div>
+</section>
+<section class="section" style="padding-top:0;">
+  <div class="container" style="max-width:720px;">
+    <div class="form-section">
+      <h3>Platform Overview Figures</h3>
+      <p class="field-hint">These operator-supplied totals appear on the homepage and management dashboard, clearly labeled as Platform Overview. To change them, edit <code>meta.platformOverview</code> in <code>/data/db.json</code> and restart the server — this build has no admin authentication, so figures are edited directly rather than through a login-gated form.</p>
+      <div id="overviewDisplay" class="mono badge-note" style="margin-top:12px;"></div>
+    </div>
+    <div class="form-section">
+      <h3>Support Contact</h3>
+      <p>support.mubyhindigitalsolution@proton.me</p>
+      <a href="/contact.html" class="btn btn-outline btn-sm">Open Contact Page</a>
+    </div>
+    <div class="form-section">
+      <h3>About This Version</h3>
+      <p class="field-hint">This build of Mubyhin Digital Solution has no signup, login or payment system — the campaign management area is an open operator interface, and all data is stored in a local JSON file on the server.</p>
+    </div>
+  </div>
+</section>
+<footer class="footer"><div id="footerMount"></div></footer>
+<script src="/js/partials.js"></script>
+<script src="/js/shared.js"></script>
+<script>
+MDS.api('/api/platform/overview').then(o => {
+  document.getElementById('overviewDisplay').textContent =
+    `Global Reach: ${o.globalReach.toLocaleString()} · Authors: ${o.authorsCampaigned.toLocaleString()} · Revenue: $${o.campaignRevenue.toLocaleString()} · Author Gains: $${o.authorGains.toLocaleString()}`;
+}).catch(()=>{});
+</script>
+</body>
+</html>
